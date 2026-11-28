@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens (RGB triplets so Tailwind opacity modifiers work).
+   Palette: "vault" — deep green-black, emerald teal and brushed brass. Light mode is cool mist-white with forest-ink text. */
+:root {
+  --bg: 242 245 243; --surface: 255 255 255; --raised: 230 237 233; --line: 190 204 197;
+  --ink: 16 35 29; --muted: 76 98 90; --hard: 16 35 29;
+  --accent: 15 118 110; --on-accent: 255 255 255;
+  --pop: 146 100 20; --on-pop: 255 255 255;
+  --ok: 4 120 87; --warn: 161 98 7; --danger: 185 28 28;
+}
+.dark {
+  --bg: 10 20 17; --surface: 17 31 27; --raised: 26 46 40; --line: 44 70 62;
+  --ink: 232 241 237; --muted: 150 176 166; --hard: 4 10 8;
+  --accent: 45 190 160; --on-accent: 6 22 18;
+  --pop: 224 184 106; --on-pop: 28 20 6;
+  --ok: 52 211 153; --warn: 251 191 36; --danger: 248 113 113;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    background-image: radial-gradient(rgb(var(--ink) / 0.07) 1px, transparent 1.2px);
+    background-size: 24px 24px;
+  }
+  h1, h2, h3 { @apply font-display tracking-tight; font-variation-settings: 'wdth' 100; }
+  h1, h2 { @apply font-extrabold; }
+  h3 { @apply font-bold; }
+  :focus-visible { @apply outline outline-[3px] outline-offset-2 outline-pop; }
+  ::selection { background: rgb(var(--pop)); color: rgb(var(--on-pop)); }
+}
+
+@layer components {
+  /* Buttons press into their own hard shadow. */
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md border border-ink/90 px-4 py-2.5 text-sm font-semibold transition-[transform,box-shadow,background-color] duration-100 disabled:cursor-not-allowed disabled:opacity-50; box-shadow: 2px 2px 0 0 rgb(var(--ink) / 0.9); }
+  .btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 rgb(var(--ink) / 0.9); }
+  .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 0 rgb(var(--ink)); }
+  .btn-primary { @apply btn bg-accent text-on-accent; }
+  .btn-secondary { @apply btn bg-surface text-ink hover:bg-raised; }
+  .btn-ghost { @apply btn border-transparent bg-transparent text-muted hover:bg-raised hover:text-ink; box-shadow: none; }
+  .btn-ghost:hover:not(:disabled) { box-shadow: none; transform: none; border-color: rgb(var(--line)); }
+  .btn-ghost:active:not(:disabled) { transform: none; }
+  .btn-danger { @apply btn bg-danger text-on-accent; }
+  .input { @apply w-full rounded-md border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition-[box-shadow,border-color] focus:border-accent focus:outline-none aria-[invalid=true]:border-danger; }
+  .input:focus { box-shadow: 0 0 0 3px rgb(var(--accent) / 0.25); }
+  .card { @apply rounded-lg border border-line bg-surface; box-shadow: 4px 4px 0 0 rgb(var(--hard) / 0.14); }
+  /* Poster-style hero: hard-edged colour discs on a dot grid. */
+  .bg-hero {
+    background:
+      repeating-radial-gradient(circle at 96% 8%, transparent 0 3.2rem, rgb(var(--accent) / 0.22) 3.2rem calc(3.2rem + 1px)),
+      radial-gradient(circle at 96% 8%, rgb(var(--accent) / 0.10) 0 3rem, transparent calc(3rem + 1px)),
+      radial-gradient(rgb(var(--ink) / 0.09) 1px, transparent 1.2px) 0 0 / 24px 24px;
+  }
+  .hazard { height: 0; border-top: 1px solid rgb(var(--line)); }
+  .stamp { display: inline-block; transform: rotate(-1deg); @apply rounded-md bg-accent px-4 text-on-accent; box-shadow: 5px 5px 0 0 rgb(var(--pop)); animation: sv-slam 520ms cubic-bezier(.2, 1.2, .4, 1) 180ms both; }
+}
+
+@keyframes sv-slam { from { opacity: 0; transform: rotate(-5deg) scale(1.25); } to { opacity: 1; transform: rotate(-1deg) scale(1); } }
+@keyframes sv-shimmer { 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}
+.skeleton { position: relative; overflow: hidden; @apply rounded-md bg-raised; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(var(--ink) / 0.10), transparent); animation: sv-shimmer 1.4s infinite; }

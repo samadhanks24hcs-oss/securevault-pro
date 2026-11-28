@@ -1,0 +1,44 @@
+# SecureVault Pro: PostgreSQL + API + nginx (TLS). UNTESTED under Docker (not available when written); see docs/deployment.md.
+# Usage:  cp deploy/.env.docker.example .env && edit it ; sh deploy/make-dev-cert.sh   (or supply real certificates)
+#         docker compose up --build         ->  https://localhost
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: securevault
+      POSTGRES_USER: securevault
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U securevault -d securevault"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      APP_ENV: production
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env (32+ random characters)}
+      DATABASE_URL: postgresql+psycopg://securevault:${POSTGRES_PASSWORD}@db:5432/securevault
+      CORS_ORIGINS: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN, e.g. https://localhost}
+      FRONTEND_URL: ${PUBLIC_ORIGIN}
+      ALLOWED_HOSTS: ${PUBLIC_HOST:?set PUBLIC_HOST, e.g. localhost}
+    # No ports published: only the web container can reach the API.
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args: {SERVER_NAME: "${PUBLIC_HOST}"}
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ["80:80", "443:443"]
+    volumes: ["./deploy/certs:/certs:ro"]
+
+volumes:
+  pgdata:
